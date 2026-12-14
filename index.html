@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的提示词小抄</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root { --ink: #272623; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(#e6e2d9 0.9px, transparent 1.1px) 0 0 / 22px 22px #fcfaf4;
+      color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    }
+    main { width: min(1080px, 90%); padding: 64px 0 80px; }
+    header { text-align: center; margin-bottom: 64px; }
+    h1 {
+      margin: 0;
+      display: inline-block;
+      position: relative;
+      font-size: clamp(32px, 5vw, 56px);
+      letter-spacing: .045em;
+      line-height: 1.35;
+      font-weight: 900;
+      isolation: isolate;
+    }
+    .underline { position: absolute; width: 32%; bottom: .015em; right: 0; z-index: -1; }
+    .rays { position: absolute; width: .65em; top: .16em; left: -.95em; }
+    .rays:last-child { left: auto; right: -.9em; transform: scaleX(-1); }
+    header p { margin: 16px 0 0; color: #68645e; font-size: clamp(14px, 1.7vw, 17px); line-height: 1.7; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 2.2vw, 28px); }
+    article {
+      --paper: #fff2bc;
+      --accent: #ffcf55;
+      --tilt: -5deg;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 35px clamp(20px, 2.1vw, 28px) 27px;
+      box-shadow: 4px 5px 0 var(--ink);
+    }
+    article:nth-child(2) { --paper: #deefff; --accent: #8ec8ff; --tilt: 4deg; }
+    article:nth-child(3) { --paper: #eee5ff; --accent: #c6a5fa; --tilt: -3deg; }
+    article::before {
+      content: "";
+      position: absolute;
+      width: 104px;
+      height: 31px;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%) rotate(var(--tilt));
+      background: repeating-linear-gradient(115deg, #ffffff38 0 5px, transparent 5px 11px) var(--accent);
+      opacity: .9;
+      clip-path: polygon(0 0, 100% 0, 98% 13%, 100% 25%, 98% 38%, 100% 51%, 98% 64%, 100% 76%, 98% 89%, 100% 100%, 0 100%, 2% 88%, 0 76%, 2% 63%, 0 50%, 2% 37%, 0 25%, 2% 12%);
+    }
+    .drawing {
+      width: 108px;
+      height: 90px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 3.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    h2 { margin: 12px 0 17px; font-size: 26px; letter-spacing: .05em; line-height: 1.35; }
+    .prompt { width: 100%; margin: 0 0 27px; font-size: 16px; line-height: 1.82; white-space: pre-wrap; }
+    .slot { display: inline-block; margin: 12px 0 0 -.45em; font-weight: 600; }
+    button {
+      margin-top: auto;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 9px;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      background: #fffefa;
+      color: var(--ink);
+      font: inherit;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+      transition: transform .14s, box-shadow .14s, background .14s;
+    }
+    button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    @media (hover: hover) {
+      button:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); background: #fff; }
+    }
+    button:focus-visible { outline: 3px solid #3057bf; outline-offset: 5px; }
+    button:active { transform: translateY(3px); box-shadow: none; }
+    button.done { background: #d6f7df; }
+    button:not(.done) .check, button.done .copy, button.manual svg { display: none; }
+    @media (max-width: 880px) {
+      main { width: min(88%, 460px); padding: 48px 0 56px; }
+      header { margin-bottom: 48px; }
+      .cards { grid-template-columns: 1fr; gap: 44px; }
+      article { padding: 27px 24px 24px; }
+      .drawing { width: 90px; height: 75px; }
+      h2 { font-size: 24px; margin: 8px 0 12px; }
+      .prompt { margin-bottom: 21px; }
+    }
+    @media (max-width: 365px) { h1 { font-size: 8.8vw; } }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="rays" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round">
+        <path d="M19 4l9 13M4 20l17 7M8 42l13-4"/>
+      </g>
+      <g id="copy">
+        <rect x="8" y="8" width="13" height="13" rx="2.5"/>
+        <path d="M15.5 5V4.5A1.5 1.5 0 0 0 14 3H5a2 2 0 0 0-2 2v9a1.5 1.5 0 0 0 1.5 1.5H5"/>
+      </g>
+    </defs>
+  </svg>
+  <main>
+    <header>
+      <h1><svg class="rays" viewBox="0 0 32 46" aria-hidden="true"><use href="#rays"/></svg>我的提示词小抄<svg class="underline" viewBox="0 0 140 19" aria-hidden="true"><path fill="#ffda5b" d="M3 8Q62 -2 137 4L134 9L139 14Q65 10 1 18L5 13Z"/></svg><svg class="rays" viewBox="0 0 32 46" aria-hidden="true"><use href="#rays"/></svg></h1>
+      <p>复制提示词，再用你的材料替换【 】里的内容。</p>
+    </header>
+
+    <section class="cards" aria-label="提示词卡片">
+      <article>
+        <svg class="drawing" viewBox="0 0 120 100" aria-hidden="true">
+          <path d="M14 88q13-7 28-2t32-1q15-5 29 0" stroke-width="3.5"/>
+          <g transform="rotate(43 60 47)">
+            <rect x="47" y="-5" width="26" height="24" rx="6" fill="#ff9388"/>
+            <path d="M47 15h26v51L60 87 47 66z" fill="#ffdbac"/>
+            <path d="M47 15h26v51l-7-3-6 4-6-4-7 3z" fill="#ffd149"/>
+            <path d="M54 23v39" stroke="#fff5a4" stroke-width="4"/>
+            <path d="M66 22v40" stroke-width="2.4"/>
+            <path d="M55 79h10l-5 8z" fill="currentColor"/>
+            <path d="M47 8h26v10H47z" fill="#fffef6"/>
+          </g>
+          <path d="M23 16q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11z" fill="#fffdf6" stroke-width="2.5"/>
+          <path d="M91 54l2 7m-3-3 7-2M40 9l1 5" stroke-width="2.7"/>
+        </svg>
+        <h2>改写文字</h2>
+        <p class="prompt">请改写下面这段文字，保留原意和关键信息，删去重复内容，让语气更自然、句子更简洁。只输出改写结果。
+<span class="slot">【粘贴原文】</span></p>
+        <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use class="copy" href="#copy"/><path class="check" d="M4 12l5 5L20 6"/></svg><span aria-live="polite">复制</span></button>
+      </article>
+
+      <article>
+        <svg class="drawing" viewBox="0 0 120 100" aria-hidden="true">
+          <g transform="rotate(-8 60 50)">
+            <rect x="32" y="15" width="59" height="75" rx="6" fill="#83bfff" transform="rotate(15 62 52)"/>
+            <path d="M32 8h36l17 18v52q0 6-6 6H32q-6 0-6-6V14q0-6 6-6z" fill="#fffefa"/>
+            <path d="M68 8v13q0 5 5 5h12z" fill="#96ceff"/>
+            <path d="M38 43h34M38 65h23" stroke="#91cbff" stroke-width="9" stroke-linecap="square"/>
+            <path d="M38 28h17M38 41h34M38 52h34M38 63h23"/>
+          </g>
+          <path d="M91 52q2 15 16 18-14 3-16 18-2-15-16-18 14-3 16-18z" fill="#ffdb5d"/>
+          <path d="M95 20l6-7m0 16 8-2M10 43l8 1m-5-5 1 9" stroke-width="2.8"/>
+        </svg>
+        <h2>总结文章</h2>
+        <p class="prompt">请用一句话概括这篇文章的主旨，再分 3 点总结主要内容。保留关键数据和结论，不添加原文没有的信息。
+<span class="slot">【粘贴文章】</span></p>
+        <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use class="copy" href="#copy"/><path class="check" d="M4 12l5 5L20 6"/></svg><span aria-live="polite">复制</span></button>
+      </article>
+
+      <article>
+        <svg class="drawing" viewBox="0 0 120 100" aria-hidden="true">
+          <rect x="56" y="14" width="8" height="69" rx="4" fill="#fffefa"/>
+          <path d="M37 89q2-11 12-11h22q10 0 12 11z" fill="#b38aed"/>
+          <path d="M19 34l82-15" stroke-width="5"/>
+          <circle cx="60" cy="26.5" r="8" fill="#ffda66"/>
+          <path d="M9 65l16-32 16 32m38-13 16-32 16 32" stroke-width="2.7"/>
+          <path d="M6 64h38c-3 19-34 19-38 0z" fill="#c2a0fa"/>
+          <path d="M76 51h38c-3 19-34 19-38 0z" fill="#fffdf9"/>
+          <path d="M27 10l5 9M15 21l8 3m73 50 7 2m-3-5-2 8" stroke-width="2.8"/>
+        </svg>
+        <h2>比较方案</h2>
+        <p class="prompt">请用表格比较以下方案的成本、耗时、预期收益和风险，说明各自适合的场景。最后推荐一个方案，并解释理由。
+<span class="slot">【粘贴各个方案】</span></p>
+        <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use class="copy" href="#copy"/><path class="check" d="M4 12l5 5L20 6"/></svg><span aria-live="polite">复制</span></button>
+      </article>
+    </section>
+  </main>
+  <script>
+    for (const card of document.querySelectorAll('article')) {
+      const prompt = card.querySelector('.prompt');
+      const button = card.querySelector('button');
+      const label = button.querySelector('span');
+      button.setAttribute('aria-label', '复制「' + card.querySelector('h2').textContent + '」提示词');
+      let timer;
+      button.addEventListener('click', async () => {
+        clearTimeout(timer);
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(prompt.textContent);
+          copied = true;
+        } catch {
+          // 有些浏览器限制本地文件访问剪贴板，保留选区以便手动复制。
+          const selection = window.getSelection();
+          selection.selectAllChildren(prompt);
+          try { copied = document.execCommand('copy'); } catch {}
+          if (copied) selection.removeAllRanges();
+        }
+        button.className = copied ? 'done' : 'manual';
+        label.textContent = copied ? '已复制' : '已选中，请手动复制';
+        timer = setTimeout(() => {
+          button.className = '';
+          label.textContent = '复制';
+        }, copied ? 1800 : 4500);
+      });
+    }
+  </script>
+</body>
+</html>
